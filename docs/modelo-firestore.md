@@ -105,7 +105,7 @@ Id = id da reserva (no máximo um ticket por reserva).
 
 ## devices
 
-Ids: `esp32-portao-01` e `esp32-portao-centro`.
+Ids: `portao-shopping` e `portao-centro`.
 
 | Campo | Tipo | Descrição |
 |---|---|---|
@@ -139,4 +139,4 @@ Criados pelo `DataSeeder` quando `SEED_ENABLED=true` (não sobrescreve estaciona
 - `lot-centro`: Unidade Centro, 6 vagas (`A-01` a `A-06`), R$ 8,00/h.
 - `lot-shopping`: Unidade Shopping, 4 vagas (`B-01` a `B-04`), R$ 12,00/h.
 - Ambos funcionam das 06:00 às 22:00.
-- Dispositivos `esp32-portao-01` (no `lot-shopping`) e `esp32-portao-centro` (no `lot-centro`), ambos com o hash do `DEVICE_SHARED_SECRET`.
+- Dispositivos `portao-shopping` (no `lot-shopping`) e `portao-centro` (no `lot-centro`), ambos com o hash do `DEVICE_SHARED_SECRET`.

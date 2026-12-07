@@ -41,8 +41,8 @@ public class DataSeeder implements CommandLineRunner {
                 "Av. Exemplo, 100 - Centro", -12.2664, -38.9663, 800, 6, "A");
         criarEstacionamento("lot-shopping", "Unidade Shopping",
                 "Rua Exemplo, 200 - Bairro", -12.2400, -38.9400, 1200, 4, "B");
-        criarDispositivo("esp32-portao-01", "lot-shopping");
-        criarDispositivo("esp32-portao-centro", "lot-centro");
+        criarDispositivo("portao-shopping", "lot-shopping");
+        criarDispositivo("portao-centro", "lot-centro");
         log.info("Seed concluido");
     }
 

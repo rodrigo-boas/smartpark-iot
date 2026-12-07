@@ -65,7 +65,7 @@ docker-compose.yml
 6. Pegue o endereço atual do túnel do ESP32 (ele muda a cada vez que o serviço sobe; vale só o último):
    - Windows: `docker compose logs tunnel-esp32 | Select-String -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' | Select-Object -Last 1`
    - Mac/Linux: `docker compose logs tunnel-esp32 | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | tail -1`
-7. No Wokwi, numa cópia do projeto, coloque `FORCAR_SIMULADO = false`, o endereço acima em `BASE_URL`, o seu `DEVICE_SHARED_SECRET` em `DEVICE_SECRET` e escolha o portão em `DEVICE_ID`: `esp32-portao-01` (Unidade Shopping) ou `esp32-portao-centro` (Unidade Centro). Inicie a simulação.
+7. No Wokwi, numa cópia do projeto, coloque `FORCAR_SIMULADO = false`, o endereço acima em `BASE_URL`, o seu `DEVICE_SHARED_SECRET` em `DEVICE_SECRET` e escolha o portão em `DEVICE_ID`: `portao-shopping` (Unidade Shopping) ou `portao-centro` (Unidade Centro). Inicie a simulação.
 
 Para parar: `docker compose down`. O domínio do ngrok só funciona em um computador por vez.
 
@@ -127,7 +127,7 @@ Status da reserva: `PENDING_PAYMENT`, `CONFIRMED`, `CHECKED_IN`, `COMPLETED`, `E
 
 ## Firmware (Wokwi)
 
-Projeto: https://wokwi.com/projects/479136319418605569
+Projeto: https://wokwi.com/projects/482773658508468225
 
 O link abre em **modo simulado** (`FORCAR_SIMULADO = true`), sem depender do backend: digite `a`, `n` ou `f` no Monitor Serial e use os botões ou os sensores. Para ligar ao seu backend, faça uma cópia do projeto (*Save a copy*) e siga o passo 7 de "Como rodar".
 
@@ -151,8 +151,8 @@ Portões cadastrados pelo seed (cada um só abre para reservas do seu local; res
 
 | `DEVICE_ID` | Estacionamento |
 |---|---|
-| `esp32-portao-01` | Unidade Shopping |
-| `esp32-portao-centro` | Unidade Centro |
+| `portao-shopping` | Unidade Shopping |
+| `portao-centro` | Unidade Centro |
 
 Comandos no Monitor Serial:
 - `r:CODIGO_DA_RESERVA` define a reserva lida no portão (representa um leitor de QR Code).

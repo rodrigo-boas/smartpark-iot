@@ -8,7 +8,7 @@
 const char* WIFI_SSID = "Wokwi-GUEST";
 const char* WIFI_PASS = "";
 const char* BASE_URL = "https://COLOQUE_A_URL_DO_TUNEL";
-const char* DEVICE_ID = "esp32-portao-01";
+const char* DEVICE_ID = "portao-shopping";
 const char* DEVICE_SECRET = "COLOQUE_O_SEGREDO_DO_DISPOSITIVO";
 const bool FORCAR_SIMULADO = false;
 
