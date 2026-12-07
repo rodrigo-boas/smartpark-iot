@@ -7,10 +7,10 @@
 
 const char* WIFI_SSID = "Wokwi-GUEST";
 const char* WIFI_PASS = "";
-const char* BASE_URL = "https://COLOQUE_A_URL_DO_TUNEL";
+const char* BASE_URL = "https://smartpark-iot.onrender.com";
 const char* DEVICE_ID = "portao-shopping";
 const char* DEVICE_SECRET = "COLOQUE_O_SEGREDO_DO_DISPOSITIVO";
-const bool FORCAR_SIMULADO = false;
+const bool FORCAR_SIMULADO = true;
 
 const int TRIG_ENTRADA = 4;
 const int ECHO_ENTRADA = 5;
@@ -57,6 +57,8 @@ String eventoPendente = "";
 String tipoPendente = "";
 int ultimoHttp = 0;
 unsigned int contadorEventos = 0;
+unsigned long ultimaTentativaWifi = 0;
+bool wifiAnterior = false;
 
 String ajustar(String s) {
   while (s.length() < 16) s += ' ';
@@ -87,7 +89,30 @@ void mudar(Estado novo) {
 }
 
 void telaPronto() {
-  tela("SmartPark PRONTO", simulado ? "Modo simulado" : "Online");
+  String linha2 = simulado ? "Modo simulado"
+                : (WiFi.status() == WL_CONNECTED ? "Online" : "Sem Wi-Fi...");
+  tela("SmartPark PRONTO", linha2);
+}
+
+void conectarWifi() {
+  WiFi.disconnect();
+  WiFi.begin(WIFI_SSID, WIFI_PASS, 6);
+  ultimaTentativaWifi = millis();
+}
+
+void cuidarWifi() {
+  if (simulado) return;
+  bool conectado = WiFi.status() == WL_CONNECTED;
+  if (conectado != wifiAnterior) {
+    wifiAnterior = conectado;
+    if (conectado) Serial.println("Wi-Fi conectado: " + WiFi.localIP().toString());
+    else Serial.println("Wi-Fi caiu");
+    if (estado == PRONTO) telaPronto();
+  }
+  if (!conectado && millis() - ultimaTentativaWifi > 30000) {
+    Serial.println("Tentando conectar ao Wi-Fi de novo...");
+    conectarWifi();
+  }
 }
 
 String novoId() {
@@ -151,7 +176,6 @@ bool respostaSimulada(bool& permitido, String& motivo) {
 bool enviarAcesso(const String& tipo, bool& permitido, String& motivo) {
   ultimoHttp = 0;
   if (WiFi.status() != WL_CONNECTED) {
-    WiFi.reconnect();
     ultimoHttp = -100;
     Serial.println("Wi-Fi desconectado");
     return false;
@@ -208,7 +232,7 @@ void solicitar(const String& tipo) {
   bloqueioAte = millis() + BLOQUEIO_APOS_EVENTO;
   if (!ok) {
     mudar(FALHA_REDE);
-        tela("FALHA DE REDE", ultimoHttp != 0 ? "ERRO " + String(ultimoHttp) : "Cancela fechada");
+    tela("FALHA DE REDE", ultimoHttp != 0 ? "ERRO " + String(ultimoHttp) : "Cancela fechada");
     Serial.println("FALHA_REDE: cancela fechada");
     return;
   }
@@ -298,15 +322,19 @@ void setup() {
   } else {
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
-    WiFi.begin(WIFI_SSID, WIFI_PASS, 6);
-    unsigned long inicio = millis();
-    while (WiFi.status() != WL_CONNECTED && millis() - inicio < 20000) {
-      delay(250);
+    conectarWifi();
+    Serial.print("Conectando ao Wi-Fi");
+    while (WiFi.status() != WL_CONNECTED && millis() - ultimaTentativaWifi < 40000) {
+      delay(500);
+      Serial.print(".");
     }
-    simulado = WiFi.status() != WL_CONNECTED;
+    Serial.println();
+    wifiAnterior = WiFi.status() == WL_CONNECTED;
+    if (wifiAnterior) Serial.println("Wi-Fi conectado: " + WiFi.localIP().toString());
+    else Serial.println("Sem Wi-Fi por enquanto, vou continuar tentando");
   }
 
-  Serial.println(simulado ? "Modo SIMULADO" : "Modo ONLINE (Wi-Fi conectado)");
+  Serial.println(simulado ? "Modo SIMULADO" : "Modo ONLINE");
   Serial.println("Comandos: r:ID_DA_RESERVA | a | n | f (a, n, f so no modo simulado)");
   telaPronto();
   ultimaTelemetria = millis();
@@ -314,6 +342,7 @@ void setup() {
 
 void loop() {
   lerSerial();
+  cuidarWifi();
 
   if (pressionado(BTN_MANUTENCAO, antManutencao)) {
     alternarManutencao();
